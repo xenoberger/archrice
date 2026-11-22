@@ -11,9 +11,9 @@ bun = "latest"
 "pipx:yt-dlp" = "latest"
 pnpm = "latest"
 uv = "latest"
-rust = { 
+rust = {
     version = "latest", # or nightly
-    components = "rust-src,rust-analyzer" 
+    components = "rust-src,rust-analyzer"
 }
 "cargo:cargo-binstall" = "latest"
 "cargo:create-tauri-app" = "latest"
@@ -43,3 +43,4 @@ claude-code = "latest"
 pandoc = "latest"
 typst = "latest"
 java = "lts"
+"npm:@bitwarden/cli" = "latest"
