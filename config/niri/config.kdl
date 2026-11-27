@@ -73,7 +73,7 @@ binds {
     Mod+V repeat=false { toggle-window-floating; }
     Mod+F repeat=false { maximize-column; }
     Mod+Shift+F repeat=false { fullscreen-window; }
-    Mod+E repeat=false { spawn "dolphin"; }
+    Mod+E repeat=false { spawn "sh" "-c" "if command -v luciole; then luciole; else dolphin fi"; }
     Mod+C repeat=false { center-window; }
 
     // Session: panel for the normal case, hard exit as the escape hatch.
