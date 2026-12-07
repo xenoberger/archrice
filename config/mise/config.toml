@@ -46,3 +46,27 @@ typst = "latest"
 java = "lts"
 "npm:@bitwarden/cli" = "latest"
 "forgejo:haskell/ghcup-hs" = "latest"
+1password-cli = "latest"
+
+
+[tools."github:Floorp-Projects/Floorp"]
+version = "latest"
+# Tarball has a single top-level "floorp/" dir; drop it so the
+# install path itself is the Floorp app dir (where distribution/ belongs).
+strip_components = 1
+bin_path = "."
+filter_bins = "floorp"          # only expose the browser, not updater/pingsender etc.
+platforms.linux-x64.asset_pattern   = "floorp-linux-x86_64.tar.xz"
+platforms.linux-arm64.asset_pattern = "floorp-linux-aarch64.tar.xz"
+
+
+[tools."github:Floorp-Projects/Floorp".postinstall]
+when = "always"
+run = '''
+set -eu
+src="$HOME/.config/mise/conf.d/floorp/policies.json"
+dst="$MISE_TOOL_INSTALL_PATH/distribution"
+mkdir -p "$dst"
+install -m 0644 "$src" "$dst/policies.json"
+echo "floorp $MISE_TOOL_VERSION: policies.json -> $dst"
+'''

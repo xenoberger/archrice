@@ -1,0 +1,31 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DontCheckDefaultBrowser": true
+    "AppAutoUpdate": false,
+    "BackgroundAppUpdate": false,
+    "DisableAppUpdate": true,
+    "AppUpdateURL": "",
+    "UpdateService": {
+      "Enabled": false
+    },
+    "Preferences": {
+      "app.update.enabled": {
+        "Value": false,
+        "Status": "locked"
+      },
+      "app.update.auto": {
+        "Value": false,
+        "Status": "locked"
+      },
+      "app.update.mode": {
+        "Value": 0,
+        "Status": "locked"
+      },
+      "app.update.service.enabled": {
+        "Value": false,
+        "Status": "locked"
+      }
+    }
+  }
+}
