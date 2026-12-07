@@ -1,7 +1,7 @@
 {
   "policies": {
     "DisableTelemetry": true,
-    "DontCheckDefaultBrowser": true
+    "DontCheckDefaultBrowser": true,
     "AppAutoUpdate": false,
     "BackgroundAppUpdate": false,
     "DisableAppUpdate": true,
