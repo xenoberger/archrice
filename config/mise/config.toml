@@ -50,6 +50,7 @@ java = "lts"
 
 
 [tools."github:Floorp-Projects/Floorp"]
+os = ["linux"]
 version = "latest"
 # Tarball has a single top-level "floorp/" dir; drop it so the
 # install path itself is the Floorp app dir (where distribution/ belongs).
