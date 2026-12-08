@@ -47,7 +47,6 @@ pandoc = "latest"
 typst = "latest"
 java = "lts"
 "npm:@bitwarden/cli" = "latest"
-"forgejo:haskell/ghcup-hs" = "latest"
 1password-cli = "latest"
 "npm:opentunnel" = "latest"
 dotnet = [
