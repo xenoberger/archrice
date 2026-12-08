@@ -1,3 +1,5 @@
+[settings]
+idiomatic_version_file_enable_tools = ["dotnet"]
 [settings.npm]
 package_manager = "aube"
 shell_out = false
@@ -48,3 +50,27 @@ java = "lts"
 "forgejo:haskell/ghcup-hs" = "latest"
 1password-cli = "latest"
 "npm:opentunnel" = "latest"
+dotnet = [
+  "10",
+  "11",
+  "lts",
+  "sts",
+  # Runtime-only installs, for running apps built for an older target.
+  # Runtimes need an exact version (a "8" prefix doesn't work):
+  # { version = "8.0.34", runtime = "aspnetcore" },   # ASP.NET Core + .NET runtime
+  # { version = "8.0.34", runtime = "dotnet" },       # .NET runtime only
+]
+ 
+# .NET global tools from NuGet, installed per version by mise (not ~/.dotnet/tools).
+"dotnet:fantomas"       = "latest"   # F# formatter
+"dotnet:fsautocomplete" = "latest"   # F# language server (Ionide / editors)
+"dotnet:csharpier"      = "latest"   # C# formatter
+"dotnet:dotnet-ef"      = "latest"   # Entity Framework Core CLI (ASP.NET / EF projects)
+ 
+[settings.dotnet]
+cli_telemetry_optout = true          # sets DOTNET_CLI_TELEMETRY_OPTOUT=1
+# isolated = true                    # one dir per SDK instead of a shared root;
+                                     # set before the first install, or reinstall
+ 
+[env]
+DOTNET_NOLOGO = "1"                  # no welcome banner on first run

@@ -1,4 +1,2 @@
 # mise
-
-
-* Trying this out before switching to Nix(OS).
+Trying this out before installing NixOS.
