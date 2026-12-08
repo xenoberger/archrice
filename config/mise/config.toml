@@ -45,7 +45,6 @@ claude-code = "latest"
 "pipx:rassumfrassum" = "latest"
 pandoc = "latest"
 typst = "latest"
-java = "lts"
 "npm:@bitwarden/cli" = "latest"
 1password-cli = "latest"
 "npm:opentunnel" = "latest"
@@ -65,6 +64,18 @@ dotnet = [
 "dotnet:fsautocomplete" = "latest"   # F# language server (Ionide / editors)
 "dotnet:csharpier"      = "latest"   # C# formatter
 "dotnet:dotnet-ef"      = "latest"   # Entity Framework Core CLI (ASP.NET / EF projects)
+
+# Temurin (Eclipse Adoptium) JDK 25 = current LTS.
+# Swap for "temurin-27" (latest, non-LTS), "zulu-25", "corretto-25",
+# "oracle-graalvm-25", etc. A project's own mise.toml / .java-version wins.
+java = "lts"
+ 
+# Build tools (both need a JDK on PATH, which mise provides).
+maven  = "latest"
+gradle = "latest"
+ 
+[settings.java]
+shorthand_vendor = "temurin"   # what bare "java = 25" / "lts" / "latest" resolve to
  
 [settings.dotnet]
 cli_telemetry_optout = true          # sets DOTNET_CLI_TELEMETRY_OPTOUT=1
