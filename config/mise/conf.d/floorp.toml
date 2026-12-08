@@ -19,5 +19,44 @@ dst="$MISE_TOOL_INSTALL_PATH/distribution"
 mkdir -p "$dst"
 install -m 0644 "$src" "$dst/policies.json"
 echo "floorp $MISE_TOOL_VERSION: policies.json -> $dst"
-'''
 
+# Desktop launcher, re-written on every `mise install` so it always points
+# at the current version.
+bin="$MISE_TOOL_INSTALL_PATH/floorp"            # bin_path = "." above
+icon="$MISE_TOOL_INSTALL_PATH/browser/chrome/icons/default/default128.png"
+[ -f "$icon" ] || icon="floorp"
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps"
+
+cat > "$apps/floorp.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Floorp
+GenericName=Web Browser
+Comment=Browse the World Wide Web
+Exec="$bin" %u
+Icon=$icon
+Terminal=false
+StartupWMClass=floorp
+StartupNotify=true
+Categories=Network;WebBrowser;
+Keywords=Internet;WWW;Browser;Web;Explorer;
+MimeType=text/html;text/xml;application/xhtml+xml;application/pdf;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;profile-manager;
+
+[Desktop Action new-window]
+Name=New Window
+Exec="$bin" --new-window %u
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec="$bin" --private-window %u
+
+[Desktop Action profile-manager]
+Name=Profile Manager
+Exec="$bin" --ProfileManager
+EOF
+
+command -v update-desktop-database >/dev/null && update-desktop-database "$apps" || true
+echo "floorp $MISE_TOOL_VERSION: launcher -> $apps/floorp.desktop (icon: $icon)"
+'''

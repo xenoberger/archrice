@@ -1,0 +1,54 @@
+[tools."http:jetbrains-toolbox"]
+version = "latest"
+os = ["linux"]
+ 
+# Version: JetBrains' release API (product code TBA = Toolbox App),
+# same build number the AUR package uses (e.g. 3.10.0.90010).
+version_list_url = "https://data.services.jetbrains.com/products/releases?code=TBA&latest=true&type=release"
+version_json_path = ".TBA[].build"
+# Or use AUR as the version source (replace the two lines above; the regex drops the "-1" pkgrel).
+# AUR sits behind a bot check (Anubis), so this may fail; the JetBrains API is more reliable.
+# version_list_url = "https://aur.archlinux.org/rpc/v5/info?arg[]=jetbrains-toolbox"
+# version_regex = '"Version"\s*:\s*"(\d+(?:\.\d+)+)-\d+"'
+ 
+# Tarball: jetbrains-toolbox-<ver>/bin/{jetbrains-toolbox, libs...}
+strip_components = 1
+bin_path = "bin"
+filter_bins = "jetbrains-toolbox"
+ 
+[tools."http:jetbrains-toolbox".platforms]
+linux-x64   = { url = "https://download.jetbrains.com/toolbox/jetbrains-toolbox-{{ version }}.tar.gz" }
+linux-arm64 = { url = "https://download.jetbrains.com/toolbox/jetbrains-toolbox-{{ version }}-arm64.tar.gz" }
+ 
+# Write a desktop launcher (re-written on every `mise install`, so it always
+# points at the current version). Also registers jetbrains:// links.
+[tools."http:jetbrains-toolbox".postinstall]
+when = "always"
+run = '''
+set -eu
+bin="$MISE_TOOL_INSTALL_PATH/bin/jetbrains-toolbox"
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps"
+ 
+# Use an icon from the tarball if there is one, else fall back to a theme name.
+icon=$(find "$MISE_TOOL_INSTALL_PATH" -maxdepth 2 -type f \( -iname '*toolbox*.svg' -o -iname '*toolbox*.png' \) 2>/dev/null | head -n1)
+[ -n "$icon" ] || icon="jetbrains-toolbox"
+ 
+cat > "$apps/jetbrains-toolbox.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=JetBrains Toolbox
+GenericName=JetBrains IDE manager
+Comment=Manage all your JetBrains Projects and Tools
+Exec="$bin" %u
+Icon=$icon
+Terminal=false
+StartupWMClass=jetbrains-toolbox
+StartupNotify=false
+Categories=Development;IDE;
+MimeType=x-scheme-handler/jetbrains;
+EOF
+ 
+command -v update-desktop-database >/dev/null && update-desktop-database "$apps" || true
+echo "jetbrains-toolbox $MISE_TOOL_VERSION: launcher -> $apps/jetbrains-toolbox.desktop (icon: $icon)"
+'''

@@ -1,24 +1,24 @@
 [tools."http:firefox"]
 version = "latest"
 os = ["linux"]                  # never on macOS (or Windows)
- 
+
 # "latest" = Mozilla's current stable release. (firefox.json lists versions
 # alphabetically, so mise would pick 99.0.1 as "latest" from it.)
 # To pin a version instead, set version = "161.0.1" etc. (only .tar.xz-era
 # releases work with the URLs below).
 version_list_url = "https://product-details.mozilla.org/1.0/firefox_versions.json"
 version_json_path = ".LATEST_FIREFOX_VERSION"
- 
+
 # Tarball has a single top-level "firefox/" dir; drop it so the install
 # path is the Firefox app dir (where distribution/ belongs).
 strip_components = 1
 bin_path = "."
 filter_bins = "firefox"         # only expose the browser, not updater/pingsender etc.
- 
+
 [tools."http:firefox".platforms]
 linux-x64   = { url = "https://download-installer.cdn.mozilla.net/pub/firefox/releases/{{ version }}/linux-x86_64/en-US/firefox-{{ version }}.tar.xz" }
 linux-arm64 = { url = "https://download-installer.cdn.mozilla.net/pub/firefox/releases/{{ version }}/linux-aarch64/en-US/firefox-{{ version }}.tar.xz" }
- 
+
 [tools."http:firefox".postinstall]
 when = "always"
 run = '''
@@ -29,5 +29,45 @@ rm -r "$dst" || true
 mkdir -p "$dst"
 install -m 0644 "$src" "$dst/policies.json"
 echo "firefox $MISE_TOOL_VERSION: policies.json -> $dst"
-'''
 
+# Desktop launcher, re-written on every `mise install` so it always points
+# at the current version. Named firefox.desktop, so it takes the place of a
+# system Firefox launcher in your menu (user entries override system ones).
+bin="$MISE_TOOL_INSTALL_PATH/firefox"           # bin_path = "." above
+icon="$MISE_TOOL_INSTALL_PATH/browser/chrome/icons/default/default128.png"
+[ -f "$icon" ] || icon="firefox"
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps"
+
+cat > "$apps/firefox.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Firefox
+GenericName=Web Browser
+Comment=Browse the World Wide Web
+Exec="$bin" %u
+Icon=$icon
+Terminal=false
+StartupWMClass=firefox
+StartupNotify=true
+Categories=Network;WebBrowser;
+Keywords=Internet;WWW;Browser;Web;Explorer;
+MimeType=text/html;text/xml;application/xhtml+xml;application/pdf;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;profile-manager;
+
+[Desktop Action new-window]
+Name=New Window
+Exec="$bin" --new-window %u
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec="$bin" --private-window %u
+
+[Desktop Action profile-manager]
+Name=Profile Manager
+Exec="$bin" --ProfileManager
+EOF
+
+command -v update-desktop-database >/dev/null && update-desktop-database "$apps" || true
+echo "firefox $MISE_TOOL_VERSION: launcher -> $apps/firefox.desktop (icon: $icon)"
+'''

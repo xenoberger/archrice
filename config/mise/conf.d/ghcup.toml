@@ -1,0 +1,27 @@
+# Put this at ~/.config/mise/conf.d/ghcup.toml
+# ghcup from the official binaries at https://downloads.haskell.org/~ghcup/
+ 
+[tools."http:ghcup"]
+version = "latest"
+ 
+# Version list: the directory index. Matches plain release dirs like
+# "0.2.7.1/" and skips pre-releases ("0.1.11-rc1/", "0.1.5_alpha1/").
+version_list_url = "https://downloads.haskell.org/~ghcup/"
+version_regex = 'href="(\d+\.\d+\.\d+(?:\.\d+)?)/"'
+ 
+# Downloads are bare executables, not archives: name the file "ghcup".
+bin = "ghcup"
+ 
+[tools."http:ghcup".platforms]
+linux-x64   = { url = "https://downloads.haskell.org/~ghcup/{{ version }}/x86_64-linux-ghcup-{{ version }}" }
+linux-arm64 = { url = "https://downloads.haskell.org/~ghcup/{{ version }}/aarch64-linux-ghcup-{{ version }}" }
+macos-x64   = { url = "https://downloads.haskell.org/~ghcup/{{ version }}/x86_64-apple-darwin-ghcup-{{ version }}" }
+macos-arm64 = { url = "https://downloads.haskell.org/~ghcup/{{ version }}/aarch64-apple-darwin-ghcup-{{ version }}" }
+windows-x64 = { url = "https://downloads.haskell.org/~ghcup/{{ version }}/x86_64-mingw64-ghcup-{{ version }}.exe" }
+ 
+[env]
+# ghcup installs ghc/cabal/hls/stack into ~/.ghcup/bin; put them on PATH.
+# _.path = ["{{ env.HOME }}/.ghcup/bin"]
+# mise owns the ghcup version now; don't nag to run `ghcup upgrade`.
+GHCUP_SKIP_UPDATE_CHECK = "1"
+
