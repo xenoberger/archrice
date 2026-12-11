@@ -72,6 +72,7 @@ java = "lts"
 # Build tools (both need a JDK on PATH, which mise provides).
 maven  = "latest"
 gradle = "latest"
+node = "latest"
  
 [settings.java]
 shorthand_vendor = "temurin"   # what bare "java = 25" / "lts" / "latest" resolve to
