@@ -30,7 +30,7 @@ gofumpt = "latest"
 stylua = "latest"
 "npm:prettier" = "latest"
 pi = "latest"
-opencode = {version = "latest", allow_builds = "opencode"}
+opencode = {version = "latest", allow_builds = "@opencode/cli"}
 rtk = "latest"
 herdr = "latest"
 neovim = "stable"
@@ -73,6 +73,8 @@ java = "lts"
 maven  = "latest"
 gradle = "latest"
 node = "latest"
+"npm:9router" = {"version" = "latest", allow_builds = ["wreq-js"]}
+hugo = "latest"
  
 [settings.java]
 shorthand_vendor = "temurin"   # what bare "java = 25" / "lts" / "latest" resolve to
