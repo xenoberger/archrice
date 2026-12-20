@@ -1,0 +1,52 @@
+# Herdr app + herdr-core straight from the release builds, no install script.
+#
+# Builds aren't attached to GitHub releases; CI uploads them to
+# releases.herdr.dev/{app,core}/<version>/<name>-<os>-<arch>.tar.gz with a
+# manifest.json (sha256 per target) beside them. "latest" reads latest.json.
+ 
+[tools."http:herdr-app"]
+version = "latest"
+url = "https://releases.herdr.dev/app/{{ version }}/herdr-app-{{ os() }}-{{ arch(x64='x86_64', arm64='aarch64') }}.tar.gz"
+version_list_url = "https://releases.herdr.dev/app/latest.json"
+version_json_path = ".version"
+checksum_url = "https://releases.herdr.dev/app/{{ version }}/manifest.json"
+checksum_expr = '"sha256:" + fromJSON(body).targets[os + "-" + (arch == "x64" ? "x86_64" : "aarch64")].sha256'
+# Linux only: launcher entry + icon, rewritten on every install/upgrade so
+# Exec always points at the current version.
+postinstall = '''
+[ "$(uname -s)" = Linux ] || exit 0
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps"
+cp "$MISE_TOOL_INSTALL_PATH/herdr-app.svg" "$data/icons/hicolor/scalable/apps/herdr-app.svg"
+cat > "$data/applications/herdr-app.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Herdr
+Comment=Terminals and coding agents that keep running
+Exec=$MISE_TOOL_INSTALL_PATH/herdr-app
+Icon=herdr-app
+Terminal=false
+Categories=Development;
+StartupWMClass=herdr-app
+EOF
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" 2>/dev/null || true
+[ -f "$data/icons/hicolor/icon-theme.cache" ] && gtk-update-icon-cache -f -t "$data/icons/hicolor" >/dev/null 2>&1 || true
+command -v dbus-send >/dev/null 2>&1 && dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null || true
+'''
+ 
+[tools."http:herdr-app".platforms]
+# Linux: herdr-app/{herdr-app, herdr-app.svg, ...}
+linux-x64 = { strip_components = 1, filter_bins = ["herdr-app"] }
+linux-arm64 = { strip_components = 1, filter_bins = ["herdr-app"] }
+# macOS: a signed Herdr.app; the binary inside is "Herdr". Left untouched so
+# the signature stays valid.
+macos-arm64 = { bin_path = "Herdr.app/Contents/MacOS" }
+ 
+[tools."http:herdr-core"]
+version = "latest"
+url = "https://releases.herdr.dev/core/{{ version }}/herdr-core-{{ os() }}-{{ arch(x64='x86_64', arm64='aarch64') }}.tar.gz"
+version_list_url = "https://releases.herdr.dev/core/latest.json"
+version_json_path = ".version"
+checksum_url = "https://releases.herdr.dev/core/{{ version }}/manifest.json"
+checksum_expr = '"sha256:" + fromJSON(body).targets[os + "-" + (arch == "x64" ? "x86_64" : "aarch64")].sha256'
+filter_bins = ["herdr-core"]
