@@ -75,6 +75,8 @@ gradle = "latest"
 node = "latest"
 "npm:9router" = {"version" = "latest", allow_builds = ["wreq-js"]}
 hugo = "latest"
+elixir = "1.19.5-otp-28"
+erlang = "28.5"
  
 [settings.java]
 shorthand_vendor = "temurin"   # what bare "java = 25" / "lts" / "latest" resolve to

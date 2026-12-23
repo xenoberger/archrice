@@ -1,0 +1,42 @@
+# Zed for Linux from its GitHub releases (https://github.com/zed-industries/zed/releases).
+# mise checks each download against GitHub's sha256 digest and attestation.
+# zed-linux-<arch>.tar.gz → `zed` on PATH, plus a launcher entry and icon.
+#
+# `zed` on PATH (and the launcher) is a small wrapper that sets, for Zed and
+# everything it starts (language servers, extension installs, mise shims):
+#   MISE_VERBOSE=1   mise prints the full error chain, not just
+#                    "mise ERROR Run with --verbose ..."
+#   MISE_COLOR=0     no ANSI escapes in Zed's popups and logs
+#   AUBE_DANGEROUSLY_ALLOW_ALL_BUILDS=true
+#                    mise's npm runs dependency build scripts for extensions
+# Zed's own terminal inherits these too; reset MISE_VERBOSE there in Zed's
+# settings.json:  "terminal": { "env": { "MISE_VERBOSE": "0", "MISE_COLOR": "1" } }
+ 
+[tools."github:zed-industries/zed"]
+version = "latest"
+os = ["linux"]
+strip_components = 1
+bin_path = "mise-bin"
+postinstall = '''
+dir=$MISE_TOOL_INSTALL_PATH
+mkdir -p "$dir/mise-bin"
+cat > "$dir/mise-bin/zed" <<EOF
+#!/bin/sh
+export MISE_COLOR=0 AUBE_DANGEROUSLY_ALLOW_ALL_BUILDS=true
+exec "$dir/bin/zed" "\$@"
+EOF
+chmod 755 "$dir/mise-bin/zed"
+ 
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+mkdir -p "$data/applications"
+# Zed ships its own desktop file; point Exec, TryExec and Icon at this install.
+sed -e "s|^TryExec=zed|TryExec=$dir/mise-bin/zed|" \
+    -e "s|^Exec=zed|Exec=$dir/mise-bin/zed|" \
+    -e "s|Icon=zed|Icon=$dir/share/icons/hicolor/512x512/apps/zed.png|g" \
+    "$dir/share/applications/dev.zed.Zed.desktop" > "$data/applications/dev.zed.Zed.desktop"
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" 2>/dev/null || true
+'''
+ 
+[tools."github:zed-industries/zed".platforms]
+linux-x64 = { asset_pattern = "zed-linux-x86_64.tar.gz" }
+linux-arm64 = { asset_pattern = "zed-linux-aarch64.tar.gz" }

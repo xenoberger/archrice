@@ -1,0 +1,7 @@
+[tools."gh"]
+version = "latest"
+
+postinstall = '''
+mkdir -p ~/.local/bin
+ln -sfn "$(mise which gh)" ~/.local/bin/gh
+'''
