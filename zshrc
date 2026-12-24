@@ -33,24 +33,9 @@ fpath+=${ZFUNC_DIR}
 # ---- ghc
 [ -d "$HOME/.ghcup" ] && export PATH="$HOME/.ghcup/bin:$PATH"
 # ---- ghc
-# ---- START mise / ASDF VM
-export __SEELE_DEVMGR=nil
-if command -v mise > /dev/null 2>&1; then
-    export __SEELE_DEVMGR=mise-pre
-    eval "$(mise activate zsh)"
-    export __SEELE_DEVMGR=mise
-else
-    test -x "$(which asdf 2>/dev/null)" >/dev/null 2>&1 && {
-        export __SEELE_DEVMGR=asdf-vm-pre
-        export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-        mkdir -p "${ASDF_DATA_DIR:-$HOME/.asdf}/completions"
-        [ -f "${ASDF_DATA_DIR:-$HOME/.asdf}/completions/_asdf" ] || asdf completion zsh > "${ASDF_DATA_DIR:-$HOME/.asdf}/completions/_asdf"
-        fpath=(${ASDF_DATA_DIR:-$HOME/.asdf}/completions $fpath)
-        [ -d "$HOME/.asdf/plugins/java" ] && . ~/.asdf/plugins/java/set-java-home.zsh
-        export __SEELE_DEVMGR=asdf-vm
-    }
-fi
-# ---- END mise  / ASDF VM
+# ---- START mise
+hash mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+# ---- END mise 
 
 # ---- pnpm
 hash pnpm >/dev/null 2>&1 && {
@@ -139,14 +124,7 @@ PROMPT+="
 $ "
 export PROMPT
 
-hash starship >/dev/null 2>&1 && {
-    eval "$(starship init zsh)"
-    export __SEELE_PROMPTENG=starship
-}
-[ -z $__SEELE_PROMPTENG ] && hash oh-my-posh >/dev/null 2>&1 && {
-    eval "$(oh-my-posh init zsh)"
-    export __SEELE_PROMPTENG=oh-my-posh
-}
+hash starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 
 
 # prompt
